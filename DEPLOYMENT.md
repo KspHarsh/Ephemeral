@@ -1,41 +1,34 @@
-# 🚀 EPHEMERAL — Complete Deployment Guide
+# 🚀 EPHEMERAL — Deployment Guide (Vercel + Render)
 
-> Deploy your EPHEMERAL chat app live on the internet. This guide covers **every single step** for all major platforms.
-
----
-
-## 📦 Architecture Overview
-
-```
-EPHEMERAL
-├── client/          → React frontend (Vite)  → Deploy to Vercel / Netlify / Render
-├── server/          → Node.js + Express + Socket.IO backend → Deploy to Render / Railway
-└── MongoDB          → Database → Use MongoDB Atlas (free cloud)
-```
-
-**You need 3 things live:**
-1. ✅ **MongoDB Atlas** — Free cloud database
-2. ✅ **Backend (server/)** — Node.js server on Render / Railway
-3. ✅ **Frontend (client/)** — React app on Vercel / Netlify / Render
+> Make your EPHEMERAL chat app live on the internet for **$0/month**.
 
 ---
 
-## ⚠️ BEFORE YOU START — Environment Variables
+## 📦 What Goes Where
 
-Your app uses these environment variables:
+```
+┌─────────────────────────────────────────────────────┐
+│                    YOUR APP                          │
+│                                                      │
+│   Frontend (client/)  ──►  Vercel     (FREE)        │
+│   Backend  (server/)  ──►  Render     (FREE)        │
+│   Database            ──►  MongoDB Atlas (FREE)     │
+│                                                      │
+└─────────────────────────────────────────────────────┘
+```
 
-### Server (.env)
-| Variable | Example | Description |
+---
+
+## 📝 What You'll Change
+
+After deployment you will set these values:
+
+| Where | Variable | What to put |
 |---|---|---|
-| `PORT` | `5000` | Server port (auto-set by host) |
-| `MONGODB_URI` | `mongodb+srv://user:pass@cluster.mongodb.net/ephemeral` | MongoDB connection string |
-| `CLIENT_URL` | `https://your-app.vercel.app` | Your deployed frontend URL |
-
-### Client (.env)
-| Variable | Example | Description |
-|---|---|---|
-| `VITE_API_URL` | `https://your-server.onrender.com` | Your deployed backend URL |
-| `VITE_SOCKET_URL` | `https://your-server.onrender.com` | Same as API URL |
+| **Render** (backend) | `MONGODB_URI` | Your MongoDB Atlas connection string |
+| **Render** (backend) | `CLIENT_URL` | Your Vercel frontend URL |
+| **Vercel** (frontend) | `VITE_API_URL` | Your Render backend URL |
+| **Vercel** (frontend) | `VITE_SOCKET_URL` | Your Render backend URL (same) |
 
 ---
 
@@ -43,75 +36,76 @@ Your app uses these environment variables:
 
 > ⏱ Time: 5 minutes
 
-### 1.1 Create Account
-1. Go to [https://www.mongodb.com/atlas](https://www.mongodb.com/atlas)
-2. Click **"Try Free"** → Sign up with Google or Email
-3. Choose **FREE (M0)** cluster
+### 1.1 — Create Account
+1. Open [https://www.mongodb.com/atlas](https://www.mongodb.com/atlas)
+2. Click **"Try Free"**
+3. Sign up with **Google** or **Email**
 
-### 1.2 Create Cluster
-1. Select cloud provider: **AWS** (recommended)
-2. Select region: **Mumbai (ap-south-1)** or closest to you
-3. Cluster name: `ephemeral-cluster`
-4. Click **"Create Cluster"** (takes ~2 min)
+### 1.2 — Create Free Cluster
+1. Choose plan → Select **FREE (M0 Sandbox)**
+2. Cloud Provider → **AWS**
+3. Region → **Mumbai (ap-south-1)** _(or closest to you)_
+4. Cluster Name → `ephemeral-cluster`
+5. Click **"Create Deployment"**
+6. Wait ~2 minutes for it to provision
 
-### 1.3 Setup Database Access
-1. Go to **Database Access** (left sidebar)
+### 1.3 — Create Database User
+1. Left sidebar → **Database Access**
 2. Click **"Add New Database User"**
-3. Set:
-   - Username: `ephemeral_admin`
-   - Password: **Generate a strong password** (SAVE THIS!)
+3. Fill in:
+   - **Username**: `ephemeral_admin`
+   - **Password**: Click **"Autogenerate Secure Password"**
+   - ⚠️ **COPY AND SAVE THIS PASSWORD SOMEWHERE** — you cannot see it again!
    - Role: **Read and Write to Any Database**
 4. Click **"Add User"**
 
-### 1.4 Setup Network Access
-1. Go to **Network Access** (left sidebar)
+### 1.4 — Allow All IP Addresses
+1. Left sidebar → **Network Access**
 2. Click **"Add IP Address"**
-3. Click **"Allow Access from Anywhere"** → This adds `0.0.0.0/0`
+3. Click **"Allow Access from Anywhere"** → adds `0.0.0.0/0`
 4. Click **"Confirm"**
 
-> ⚠️ **IMPORTANT**: You MUST allow access from anywhere for cloud hosting to work!
+> ⚠️ This is **required** — without this, Render cannot connect to your database.
 
-### 1.5 Get Connection String
-1. Go to **Database** (left sidebar)
-2. Click **"Connect"** on your cluster
-3. Select **"Connect your application"**
-4. Copy the connection string. It looks like:
+### 1.5 — Get Your Connection String
+1. Left sidebar → **Database** → Click **"Connect"** on your cluster
+2. Select **"Drivers"** (Connect your application)
+3. You'll see a string like:
 ```
-mongodb+srv://ephemeral_admin:<password>@ephemeral-cluster.xxxxx.mongodb.net/?retryWrites=true&w=majority
+mongodb+srv://ephemeral_admin:<db_password>@ephemeral-cluster.xxxxx.mongodb.net/?retryWrites=true&w=majority
 ```
-5. **Replace `<password>`** with your actual password
-6. **Add database name** before the `?`:
+4. **Replace `<db_password>`** with your actual password from step 1.3
+5. **Add `ephemeral`** as the database name before the `?`:
 ```
-mongodb+srv://ephemeral_admin:YOUR_PASSWORD@ephemeral-cluster.xxxxx.mongodb.net/ephemeral?retryWrites=true&w=majority
+mongodb+srv://ephemeral_admin:MyP@ssw0rd@ephemeral-cluster.abc123.mongodb.net/ephemeral?retryWrites=true&w=majority
 ```
 
-> 📝 **SAVE THIS URL** — You'll need it in Step 2.
+> 📋 **Copy this full URL and save it.** You need it in the next step.
 
 ---
 
-## STEP 2: Deploy Backend (Server)
-
-Choose ONE platform below:
-
----
-
-### OPTION A: Deploy on Render (Recommended — Free)
+## STEP 2: Deploy Backend on Render
 
 > ⏱ Time: 10 minutes
 
-#### 2A.1 Create Render Account
-1. Go to [https://render.com](https://render.com)
-2. Sign up with **GitHub** (easiest)
+### 2.1 — Create Render Account
+1. Open [https://render.com](https://render.com)
+2. Click **"Get Started for Free"**
+3. Sign up with **GitHub** (this links your repos automatically)
 
-#### 2A.2 Create Web Service
-1. Click **"New +"** → **"Web Service"**
-2. Connect your GitHub repo: `KspHarsh/Ephemeral`
-3. Configure:
+### 2.2 — Create New Web Service
+1. Dashboard → Click **"New +"** → **"Web Service"**
+2. Select **"Build and deploy from a Git repository"** → Next
+3. Find and connect **`KspHarsh/Ephemeral`** → Click **"Connect"**
+
+### 2.3 — Configure the Service
+
+Fill in these settings **exactly**:
 
 | Setting | Value |
 |---|---|
 | **Name** | `ephemeral-server` |
-| **Region** | Singapore or closest |
+| **Region** | `Singapore (Southeast Asia)` _(or closest)_ |
 | **Branch** | `main` |
 | **Root Directory** | `server` |
 | **Runtime** | `Node` |
@@ -119,338 +113,223 @@ Choose ONE platform below:
 | **Start Command** | `npm start` |
 | **Instance Type** | **Free** |
 
-#### 2A.3 Add Environment Variables
-Scroll down to **"Environment Variables"** and add:
+### 2.4 — Add Environment Variables
+
+Scroll down to **"Environment Variables"** section. Click **"Add Environment Variable"** for each:
 
 | Key | Value |
 |---|---|
-| `MONGODB_URI` | `mongodb+srv://ephemeral_admin:YOUR_PASSWORD@cluster.xxxxx.mongodb.net/ephemeral?retryWrites=true&w=majority` |
-| `CLIENT_URL` | `https://your-frontend-url.vercel.app` (add this AFTER deploying frontend — come back and update) |
+| `MONGODB_URI` | _(paste your MongoDB connection string from Step 1.5)_ |
+| `CLIENT_URL` | `https://temp.vercel.app` _(temporary — you'll update this after Step 3)_ |
 | `NODE_ENV` | `production` |
 
-#### 2A.4 Deploy
+### 2.5 — Deploy
 1. Click **"Create Web Service"**
-2. Wait for build to complete (3-5 min)
-3. Your server URL will be: `https://ephemeral-server.onrender.com`
-4. Test it: Visit `https://ephemeral-server.onrender.com/api/health`
-   - You should see: `{"status":"OK","timestamp":"..."}`
+2. Wait for the build (3-5 minutes). Watch the logs.
+3. You'll see: `EPHEMERAL Server v1.0.0` in logs when it's ready.
 
-> 📝 **SAVE YOUR SERVER URL** — You'll need it in Step 3.
+### 2.6 — Get Your Backend URL
+Your URL is shown at the top of the page. It looks like:
+```
+https://ephemeral-server.onrender.com
+```
 
-> ⚠️ **Note**: Render free tier sleeps after 15 min of inactivity. First request takes ~30s to wake up.
+### 2.7 — Test It
+Open this in your browser:
+```
+https://ephemeral-server.onrender.com/api/health
+```
+You should see:
+```json
+{"status":"OK","timestamp":"2026-04-29T..."}
+```
 
----
+> ✅ If you see this, your **backend is live!**  
+> ❌ If you get an error, check the logs in Render dashboard.
 
-### OPTION B: Deploy on Railway
+> 📋 **Copy your backend URL.** You need it in the next step.
 
-> ⏱ Time: 8 minutes
-
-#### 2B.1 Create Railway Account
-1. Go to [https://railway.app](https://railway.app)
-2. Sign up with **GitHub**
-
-#### 2B.2 Create New Project
-1. Click **"New Project"** → **"Deploy from GitHub Repo"**
-2. Select `KspHarsh/Ephemeral`
-3. Railway auto-detects Node.js
-
-#### 2B.3 Configure Service
-1. Click on the service → **"Settings"**
-2. Set:
-   - **Root Directory**: `server`
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-
-#### 2B.4 Add Environment Variables
-Go to **"Variables"** tab and add:
-
-| Key | Value |
-|---|---|
-| `MONGODB_URI` | Your MongoDB Atlas connection string |
-| `CLIENT_URL` | Your frontend URL (update after Step 3) |
-| `PORT` | `5000` |
-
-#### 2B.5 Generate Domain
-1. Go to **"Settings"** → **"Networking"**
-2. Click **"Generate Domain"**
-3. Your URL: `https://ephemeral-server-production.up.railway.app`
-
-> 📝 **SAVE YOUR SERVER URL**
+> ⚠️ **Note**: Render free tier sleeps after 15 min of no traffic. First visit after sleep takes ~30 seconds to wake up. This is normal.
 
 ---
 
-## STEP 3: Deploy Frontend (Client)
-
-Choose ONE platform below:
-
----
-
-### OPTION A: Deploy on Vercel (Recommended — Free)
+## STEP 3: Deploy Frontend on Vercel
 
 > ⏱ Time: 5 minutes
 
-#### 3A.1 Create Vercel Account
-1. Go to [https://vercel.com](https://vercel.com)
-2. Sign up with **GitHub**
+### 3.1 — Create Vercel Account
+1. Open [https://vercel.com](https://vercel.com)
+2. Click **"Sign Up"**
+3. Sign up with **GitHub**
 
-#### 3A.2 Import Project
-1. Click **"Add New..."** → **"Project"**
-2. Import `KspHarsh/Ephemeral` from GitHub
-3. Configure:
+### 3.2 — Import Your Project
+1. Dashboard → Click **"Add New..."** → **"Project"**
+2. Find **`KspHarsh/Ephemeral`** in the list → Click **"Import"**
+
+### 3.3 — Configure Build Settings
 
 | Setting | Value |
 |---|---|
 | **Framework Preset** | `Vite` |
-| **Root Directory** | `client` |
-| **Build Command** | `npm run build` |
-| **Output Directory** | `dist` |
-| **Install Command** | `npm install` |
+| **Root Directory** | Click **"Edit"** → type `client` → click ✓ |
+| **Build Command** | `npm run build` _(auto-filled)_ |
+| **Output Directory** | `dist` _(auto-filled)_ |
+| **Install Command** | `npm install` _(auto-filled)_ |
 
-#### 3A.3 Add Environment Variables
-Click **"Environment Variables"** and add:
+### 3.4 — Add Environment Variables
+
+Expand **"Environment Variables"** section. Add these two:
 
 | Key | Value |
 |---|---|
-| `VITE_API_URL` | `https://ephemeral-server.onrender.com` (your backend URL from Step 2) |
-| `VITE_SOCKET_URL` | `https://ephemeral-server.onrender.com` (same URL) |
+| `VITE_API_URL` | `https://ephemeral-server.onrender.com` _(your Render URL from Step 2.6)_ |
+| `VITE_SOCKET_URL` | `https://ephemeral-server.onrender.com` _(same URL)_ |
 
-> ⚠️ **CRITICAL**: Vite env variables MUST start with `VITE_` to be accessible in the browser.
+> ⚠️ **CRITICAL**: Both variables MUST start with `VITE_` — without this prefix, they won't work.
 
-#### 3A.4 Deploy
+### 3.5 — Deploy
 1. Click **"Deploy"**
-2. Wait 1-2 minutes
-3. Your frontend URL: `https://ephemeral-xxxxx.vercel.app`
+2. Wait 1-2 minutes for the build
+3. You'll see a **"Congratulations!"** screen with a preview
 
-#### 3A.5 Fix Client-Side Routing
-Since this is a React SPA, you need to handle client-side routes. Create this file:
-
-**File**: `client/vercel.json`
-```json
-{
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}
+### 3.6 — Get Your Frontend URL
+Your URL is shown on the dashboard. It looks like:
+```
+https://ephemeral-kspharsh.vercel.app
 ```
 
-Push this file to GitHub:
-```bash
-git add client/vercel.json
-git commit -m "add vercel rewrite rules for SPA routing"
-git push origin main
-```
+> ✅ Open it in your browser — you should see the EPHEMERAL landing page!
 
-Vercel will auto-redeploy.
+> 📋 **Copy your frontend URL.** You need it for the final step.
 
 ---
 
-### OPTION B: Deploy on Netlify (Free)
+## STEP 4: Connect Everything Together (CRITICAL!)
 
-> ⏱ Time: 5 minutes
+Right now your backend doesn't know your frontend URL. You **must** fix this.
 
-#### 3B.1 Create Netlify Account
-1. Go to [https://netlify.com](https://netlify.com)
-2. Sign up with **GitHub**
+### 4.1 — Update Render's CLIENT_URL
+1. Go to [Render Dashboard](https://dashboard.render.com)
+2. Click on **`ephemeral-server`**
+3. Go to **"Environment"** tab (left sidebar)
+4. Find `CLIENT_URL` and click the ✏️ edit button
+5. **Replace** the temporary value with your **actual Vercel URL**:
+```
+https://ephemeral-kspharsh.vercel.app
+```
+> ⚠️ **NO trailing slash!** `https://myapp.vercel.app` ✅ NOT `https://myapp.vercel.app/` ❌
 
-#### 3B.2 Import Project
-1. Click **"Add new site"** → **"Import an existing project"**
-2. Connect GitHub → Select `KspHarsh/Ephemeral`
-3. Configure:
+6. Click **"Save Changes"**
+7. Render will auto-redeploy (wait 2-3 min)
 
-| Setting | Value |
+### 4.2 — Final Verification
+
+Open your Vercel frontend URL and test:
+
+| Test | Expected Result |
 |---|---|
-| **Base directory** | `client` |
-| **Build command** | `npm run build` |
-| **Publish directory** | `client/dist` |
+| Homepage loads | See "RAW PROTOCOL" landing page |
+| Click "CREATE ROOM" | Room form appears |
+| Fill name + click "INITIALIZE" | Get redirected to chat room |
+| Send a message | Message appears in chat |
+| Open same room in another tab/browser | Messages sync in real-time |
+| Click SHARE button on mobile | Copies shareable link |
+| Room code visible in sidebar | Shows room code + copy button |
+| Dark mode toggle | Entire page switches theme |
 
-#### 3B.3 Add Environment Variables
-Go to **Site settings** → **Environment variables** and add:
-
-| Key | Value |
-|---|---|
-| `VITE_API_URL` | `https://ephemeral-server.onrender.com` |
-| `VITE_SOCKET_URL` | `https://ephemeral-server.onrender.com` |
-
-#### 3B.4 Fix Client-Side Routing
-Create this file for Netlify SPA routing:
-
-**File**: `client/public/_redirects`
-```
-/*    /index.html   200
-```
-
-Push to GitHub:
-```bash
-git add client/public/_redirects
-git commit -m "add netlify redirects for SPA routing"
-git push origin main
-```
+> 🎉 **If all tests pass, your app is LIVE!**
 
 ---
 
-### OPTION C: Deploy on Render (Both frontend + backend on same platform)
+## 📋 Quick Reference
 
-#### 3C.1 Create Static Site
-1. In Render, click **"New +"** → **"Static Site"**
-2. Connect GitHub repo: `KspHarsh/Ephemeral`
-3. Configure:
-
-| Setting | Value |
-|---|---|
-| **Name** | `ephemeral-client` |
-| **Branch** | `main` |
-| **Root Directory** | `client` |
-| **Build Command** | `npm install && npm run build` |
-| **Publish Directory** | `dist` |
-
-4. Add Environment Variables:
-
-| Key | Value |
-|---|---|
-| `VITE_API_URL` | `https://ephemeral-server.onrender.com` |
-| `VITE_SOCKET_URL` | `https://ephemeral-server.onrender.com` |
-
-5. Under **"Redirects/Rewrites"**, add:
-   - Source: `/*`
-   - Destination: `/index.html`
-   - Action: `Rewrite`
-
----
-
-## STEP 4: Connect Frontend ↔ Backend (CRITICAL)
-
-After both are deployed, you MUST update the URLs:
-
-### 4.1 Update Backend's CLIENT_URL
-1. Go to your **backend hosting** (Render/Railway)
-2. Update the `CLIENT_URL` environment variable:
+### Your 3 URLs:
 ```
-CLIENT_URL = https://your-frontend-url.vercel.app
+MongoDB:   mongodb+srv://ephemeral_admin:PASS@cluster.mongodb.net/ephemeral
+Backend:   https://ephemeral-server.onrender.com
+Frontend:  https://ephemeral-kspharsh.vercel.app
+```
+_(Replace with your actual URLs)_
+
+### Environment Variables Summary:
+
+**Render (Backend):**
+```env
+MONGODB_URI=mongodb+srv://ephemeral_admin:PASS@cluster.mongodb.net/ephemeral?retryWrites=true&w=majority
+CLIENT_URL=https://ephemeral-kspharsh.vercel.app
+NODE_ENV=production
 ```
 
-### 4.2 Verify Connection
-1. Open your frontend URL in browser
-2. Create a room → you should get a room code
-3. Join the room → messages should work in real-time
-
-> 🔧 If you see CORS errors in console, double-check that `CLIENT_URL` on the backend matches your exact frontend URL (no trailing slash!).
-
----
-
-## 📋 Complete Checklist
-
-```
-✅ MongoDB Atlas
-   □ Created free cluster
-   □ Created database user
-   □ Allowed all IPs (0.0.0.0/0)
-   □ Got connection string
-
-✅ Backend (Render/Railway)
-   □ Root directory: server
-   □ Build: npm install
-   □ Start: npm start
-   □ MONGODB_URI set
-   □ CLIENT_URL set to frontend URL
-   □ /api/health returns OK
-
-✅ Frontend (Vercel/Netlify/Render)
-   □ Root directory: client
-   □ Build: npm run build
-   □ Output: dist
-   □ VITE_API_URL set to backend URL
-   □ VITE_SOCKET_URL set to backend URL
-   □ SPA routing configured (vercel.json / _redirects)
-   □ Site loads without errors
-
-✅ Final Verification
-   □ Homepage loads
-   □ Can create a room
-   □ Can join a room with code
-   □ Messages send and receive in real-time
-   □ Dark mode toggle works
-   □ Room code copy works
+**Vercel (Frontend):**
+```env
+VITE_API_URL=https://ephemeral-server.onrender.com
+VITE_SOCKET_URL=https://ephemeral-server.onrender.com
 ```
 
 ---
 
 ## 🔧 Troubleshooting
 
-### "CORS Error" in browser console
-**Fix**: Update `CLIENT_URL` on your backend to match your frontend URL exactly.
-```
-# ❌ Wrong
-CLIENT_URL=https://myapp.vercel.app/
+### ❌ "CORS Error" in browser console
+**Cause**: Backend doesn't recognize your frontend.  
+**Fix**: Go to Render → Environment → Set `CLIENT_URL` to your **exact** Vercel URL (no trailing `/`).
 
-# ✅ Correct
-CLIENT_URL=https://myapp.vercel.app
-```
+### ❌ "WebSocket connection failed"
+**Cause**: `VITE_SOCKET_URL` is wrong or missing.  
+**Fix**: Go to Vercel → Settings → Environment Variables → Verify `VITE_SOCKET_URL` is your Render URL. **Redeploy** after changing (Vercel → Deployments → Redeploy).
 
-### "WebSocket connection failed"
-**Fix**: Make sure `VITE_SOCKET_URL` points to your backend URL (same as `VITE_API_URL`).
+### ❌ "Page not found" when refreshing /chat/abc123
+**Cause**: Missing SPA routing config.  
+**Fix**: The `client/vercel.json` file is already in your repo. If it's not working:
+1. Go to Vercel → Project Settings → General
+2. Verify **Root Directory** is `client`
+3. The `vercel.json` should be auto-detected
 
-### "MongoDB connection error"
+### ❌ MongoDB Connection Error in Render logs
+**Cause**: Wrong password or IP not allowed.  
 **Fix**:
-1. Check that your MongoDB password has no special characters (or URL-encode them)
-2. Verify **Network Access** is set to `0.0.0.0/0`
-3. Ensure the database name is in the connection string
+1. Check password in `MONGODB_URI` — if it has special chars like `@#$%`, URL-encode them
+2. Go to Atlas → Network Access → Verify `0.0.0.0/0` is listed
+3. Go to Atlas → Database Access → Verify your user exists
 
-### "Page not found" on refresh (e.g., /chat/abc123)
-**Fix**: Add SPA redirect rules:
-- **Vercel**: `vercel.json` with rewrites
-- **Netlify**: `_redirects` file
-- **Render**: Rewrite rule `/* → /index.html`
+### ❌ Vercel build fails
+**Cause**: Root directory not set to `client`.  
+**Fix**: Vercel → Settings → General → Root Directory → Change to `client`
 
-### "Build failed" on Vercel/Netlify
-**Fix**: Make sure `Root Directory` is set to `client` (not the repo root).
+### ❌ Backend takes 30+ seconds to respond
+**Cause**: Render free tier sleeps after 15 min of inactivity.  
+**Fix**: This is normal and expected on free tier. Options:
+1. **Wait** — it wakes up on first request (~30s)
+2. **Upgrade** — Render paid plan ($7/month) keeps it always on
+3. **Cron ping** — Use [cron-job.org](https://cron-job.org) (free) to ping `https://your-server.onrender.com/api/health` every 14 minutes
 
-### "Backend sleeps on Render free tier"
-**Fix**: This is normal on free tier. First request takes ~30 seconds. Options:
-1. Upgrade to paid ($7/month)
-2. Use a cron job to ping your `/api/health` endpoint every 14 minutes
-3. Use Railway instead (gives free $5 credit/month)
-
----
-
-## 🎯 Recommended Stack (Cheapest & Easiest)
-
-| Component | Platform | Cost |
-|---|---|---|
-| Database | MongoDB Atlas | **Free** (512 MB) |
-| Backend | Render | **Free** (sleeps after 15min) |
-| Frontend | Vercel | **Free** (unlimited) |
-
-**Total cost: $0/month** 🎉
+### ❌ Environment variable changes not taking effect on Vercel
+**Cause**: Vite bakes env variables at build time, not runtime.  
+**Fix**: After changing any `VITE_*` variable, you must **redeploy**:
+1. Vercel → Your project → Deployments tab
+2. Click **⋮** on latest deployment → **"Redeploy"**
 
 ---
 
-## 📱 Custom Domain (Optional)
+## 🔄 How to Push Updates
 
-### On Vercel:
-1. Go to **Project Settings** → **Domains**
-2. Add your domain: `chat.yourdomain.com`
-3. Add DNS records as shown
-
-### On Render:
-1. Go to service **Settings** → **Custom Domains**
-2. Add domain and configure DNS
-
-### On Netlify:
-1. Go to **Domain Settings** → **Add custom domain**
-2. Follow DNS setup instructions
-
-> After adding a custom domain, update `CLIENT_URL` on your backend to match!
-
----
-
-## 🔄 Auto-Deploy (Already Setup!)
-
-Since you connected GitHub, **every `git push` to `main` will auto-deploy** on all platforms. Just:
+After you make code changes locally:
 
 ```bash
 git add .
-git commit -m "your changes"
+git commit -m "describe your changes"
 git push origin main
 ```
 
-Both frontend and backend will rebuild automatically. 🚀
+Both **Vercel** and **Render** will **auto-redeploy** from GitHub. No manual steps needed! 🚀
+
+---
+
+## 💰 Cost
+
+| Service | Plan | Cost |
+|---|---|---|
+| MongoDB Atlas | M0 Sandbox | **FREE** (512 MB storage) |
+| Render | Free Tier | **FREE** (sleeps after 15 min) |
+| Vercel | Hobby | **FREE** (unlimited deploys) |
+| **TOTAL** | | **$0/month** ✅ |
