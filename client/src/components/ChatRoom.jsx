@@ -251,6 +251,7 @@ const ChatRoom = () => {
 
   const copyText = (text) => { navigator.clipboard.writeText(text); toast.success('COPIED'); };
   const formatTime = (d) => new Date(d).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+  const shareableLink = `${window.location.origin}/join/${roomId}`;
 
   /* ─── Channel list (shared between desktop/mobile) ─── */
   const channelItems = [
@@ -276,9 +277,76 @@ const ChatRoom = () => {
   );
 
   const renderRoomInfo = () => (
-    <div className="border-b-2 border-zinc-900" style={{ padding: '16px', backgroundColor: 'rgba(175, 221, 254, 0.2)' }}>
-      <p className="label-caps" style={{ color: '#34627e', marginBottom: '4px' }}>Room: #{roomData?.roomName || roomId}</p>
-      <p style={{ fontSize: '16px', lineHeight: 1.4 }}>{connected ? 'System level discussions' : 'Connecting...'}</p>
+    <div style={{ borderBottom: '2px solid var(--nav-border)' }}>
+      {/* Room header */}
+      <div style={{ padding: '16px', backgroundColor: 'rgba(175, 221, 254, 0.2)' }}>
+        <p className="label-caps" style={{ color: '#34627e', marginBottom: '4px' }}>Room: #{roomData?.roomName || roomId}</p>
+        <p style={{ fontSize: '14px', lineHeight: 1.4 }}>{connected ? 'System level discussions' : 'Connecting...'}</p>
+      </div>
+      {/* Room Code */}
+      <div style={{ padding: '12px 16px', borderTop: '1px solid var(--nav-border)' }}>
+        <span className="label-caps" style={{ fontSize: '10px', opacity: 0.6, display: 'block', marginBottom: '6px' }}>ROOM CODE</span>
+        <div className="flex items-center" style={{ gap: '6px' }}>
+          <code
+            style={{
+              fontSize: '12px', fontWeight: 700, fontFamily: 'monospace',
+              padding: '5px 8px',
+              border: '2px solid var(--nav-border)',
+              backgroundColor: 'var(--input-bg)',
+              flex: 1, minWidth: 0,
+              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            }}
+          >
+            {roomId}
+          </code>
+          <button
+            onClick={() => copyText(roomId)}
+            className="flex items-center cursor-pointer"
+            style={{
+              gap: '3px', fontSize: '10px', fontWeight: 700,
+              padding: '5px 8px',
+              border: '2px solid var(--nav-border)',
+              backgroundColor: 'var(--card-bg)',
+              color: 'var(--page-text)',
+              flexShrink: 0,
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>content_copy</span>
+          </button>
+        </div>
+      </div>
+      {/* Shareable Link */}
+      <div style={{ padding: '0 16px 12px' }}>
+        <span className="label-caps" style={{ fontSize: '10px', opacity: 0.6, display: 'block', marginBottom: '6px' }}>SHARE LINK</span>
+        <div className="flex items-center" style={{ gap: '6px' }}>
+          <code
+            style={{
+              fontSize: '10px', fontFamily: 'monospace',
+              padding: '5px 8px',
+              border: '2px solid var(--nav-border)',
+              backgroundColor: 'var(--input-bg)',
+              flex: 1, minWidth: 0,
+              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            }}
+          >
+            {shareableLink}
+          </code>
+          <button
+            onClick={() => copyText(shareableLink)}
+            className="flex items-center cursor-pointer"
+            style={{
+              gap: '3px', fontSize: '10px', fontWeight: 700,
+              padding: '5px 8px',
+              border: '2px solid var(--nav-border)',
+              backgroundColor: 'var(--card-bg)',
+              color: 'var(--page-text)',
+              flexShrink: 0,
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>link</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 
@@ -299,12 +367,14 @@ const ChatRoom = () => {
   return (
     <div className="text-on-surface overflow-hidden h-screen flex flex-col" style={{ fontFamily: "'Space Grotesk', sans-serif", backgroundColor: 'var(--page-bg)', color: 'var(--page-text)' }}>
       {/* ===== HEADER ===== */}
-      <header className="flex justify-between items-center w-full border-b-4 sticky top-0 z-50 shrink-0" style={{ height: '64px', padding: '0 24px', backgroundColor: 'var(--nav-bg)', borderColor: 'var(--nav-border)' }}>
-        <div className="flex items-center" style={{ gap: '16px' }}>
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden flex items-center justify-center cursor-pointer" style={{ width: '32px', height: '32px' }} aria-label="Toggle sidebar">
+      <header className="flex justify-between items-center w-full border-b-4 sticky top-0 z-50 shrink-0" style={{ height: '56px', padding: '0 12px', backgroundColor: 'var(--nav-bg)', borderColor: 'var(--nav-border)' }} id="chatroom-header">
+        <style>{`@media (min-width: 768px) { #chatroom-header { height: 64px !important; padding: 0 24px !important; } }`}</style>
+        <div className="flex items-center" style={{ gap: '12px', minWidth: 0 }}>
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden flex items-center justify-center cursor-pointer shrink-0" style={{ width: '32px', height: '32px' }} aria-label="Toggle sidebar">
             <span className="material-symbols-outlined" style={{ fontSize: '24px', color: 'var(--nav-text)' }}>{sidebarOpen ? 'close' : 'menu'}</span>
           </button>
-          <span className="font-black cursor-pointer" style={{ fontSize: '24px', letterSpacing: '-0.02em', color: 'var(--nav-text)' }} onClick={() => navigate('/')}>CHAT_CONSOLE</span>
+          <span className="font-black cursor-pointer hidden sm:inline" style={{ fontSize: '20px', letterSpacing: '-0.02em', color: 'var(--nav-text)', whiteSpace: 'nowrap' }} onClick={() => navigate('/')}>CHAT_CONSOLE</span>
+          <span className="font-black cursor-pointer sm:hidden" style={{ fontSize: '16px', letterSpacing: '-0.02em', color: 'var(--nav-text)', whiteSpace: 'nowrap' }} onClick={() => navigate('/')}>EPHEMERAL</span>
           <nav className="hidden lg:flex items-center" style={{ gap: '4px', marginLeft: '24px' }}>
             <button onClick={() => navigate('/')} className="font-bold uppercase cursor-pointer" style={{ padding: '4px 12px', fontSize: '14px', color: 'var(--nav-text)' }}>Home</button>
             <button className="font-bold uppercase cursor-pointer" style={{ padding: '4px 12px', fontSize: '14px', color: 'var(--nav-text)' }}>About</button>
@@ -352,10 +422,58 @@ const ChatRoom = () => {
         )}
 
         {/* ===== CHAT AREA ===== */}
-        <main className="flex-1 flex flex-col relative" style={{ backgroundColor: 'var(--page-bg)' }}>
-          {/* Messages Feed */}
-          <div className="flex-1 overflow-y-auto flex flex-col" style={{ padding: '16px', gap: '24px' }} id="chat-messages-feed">
-            <style>{`@media (min-width: 768px) { #chat-messages-feed { padding: 32px !important; } }`}</style>
+        <main className="flex-1 flex flex-col relative overflow-x-hidden" style={{ backgroundColor: 'var(--page-bg)', minWidth: 0 }}>
+
+          {/* ===== SLIM STATUS BAR ===== */}
+          <div
+            className="shrink-0 flex items-center"
+            style={{
+              padding: '6px 12px',
+              borderBottom: '2px solid var(--nav-border)',
+              backgroundColor: 'var(--card-bg)',
+              gap: '8px',
+            }}
+          >
+            <span
+              style={{
+                width: '8px', height: '8px',
+                backgroundColor: connected ? '#22c55e' : '#ef4444',
+                borderRadius: '50%', flexShrink: 0,
+              }}
+            />
+            <span className="label-caps" style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>
+              {roomData?.roomName || roomId}
+            </span>
+            <span style={{ fontSize: '11px', opacity: 0.4 }}>·</span>
+            <span className="label-caps" style={{ fontSize: '10px', opacity: 0.5 }}>
+              {users.length} online
+            </span>
+            {/* Mobile-only share button (since sidebar is hidden on mobile) */}
+            <button
+              onClick={() => { copyText(shareableLink); }}
+              className="lg:hidden flex items-center cursor-pointer font-bold uppercase" style={{ marginLeft: 'auto', gap: '4px', fontSize: '10px', padding: '3px 8px', border: '2px solid var(--nav-border)', backgroundColor: 'transparent', color: 'var(--page-text)', flexShrink: 0 }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '14px' }}>share</span>
+              SHARE
+            </button>
+          </div>
+
+          {/* ===== MESSAGES FEED ===== */}
+          <div
+            className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col"
+            style={{ padding: '12px', gap: '16px' }}
+            id="chat-messages-feed"
+          >
+            <style>{`
+              @media (min-width: 768px) {
+                #chat-messages-feed { padding: 24px 32px !important; gap: 24px !important; }
+                .chat-msg-row { max-width: 70% !important; }
+              }
+              @media (max-width: 767px) {
+                .chat-msg-row { max-width: 88% !important; }
+                .code-block-wrapper { max-width: calc(100vw - 56px) !important; }
+              }
+            `}</style>
 
             {messages.length === 0 && (
               <div className="flex-1 flex items-center justify-center" style={{ opacity: 0.3 }}>
@@ -371,19 +489,22 @@ const ChatRoom = () => {
               return (
                 <div
                   key={msg._id || idx}
-                  className={`animate-fade-in-up ${isMine ? 'self-end' : 'self-start'}`}
-                  style={{ maxWidth: '70%', width: 'fit-content', minWidth: 0 }}
+                  className={`chat-msg-row animate-fade-in-up ${isMine ? 'self-end' : 'self-start'}`}
+                  style={{ maxWidth: '85%', width: 'fit-content', minWidth: 0 }}
                 >
                   {/* Name + timestamp */}
-                  <div className="flex items-center" style={{ gap: '4px', marginBottom: '4px', justifyContent: isMine ? 'flex-end' : 'flex-start' }}>
+                  <div
+                    className="flex items-center flex-wrap"
+                    style={{ gap: '4px', marginBottom: '4px', justifyContent: isMine ? 'flex-end' : 'flex-start' }}
+                  >
                     {isMine ? (
                       <>
                         <span className="label-caps" style={{ opacity: 0.4 }}>{formatTime(msg.createdAt)}</span>
-                        <span className="label-caps text-black">me ({msg.senderName})</span>
+                        <span className="label-caps" style={{ color: 'var(--page-text)' }}>me ({msg.senderName})</span>
                       </>
                     ) : (
                       <>
-                        <span className="label-caps text-black">{msg.senderName}</span>
+                        <span className="label-caps" style={{ color: 'var(--page-text)' }}>{msg.senderName}</span>
                         <span className="label-caps" style={{ opacity: 0.4 }}>{formatTime(msg.createdAt)}</span>
                       </>
                     )}
@@ -392,10 +513,20 @@ const ChatRoom = () => {
                   {/* Message Bubble */}
                   <div
                     className="border-2"
-                    style={{ padding: msg.type === 'code' ? '0' : '16px', overflow: msg.type === 'code' ? 'visible' : 'hidden', maxWidth: '100%', backgroundColor: isMine ? 'var(--bubble-mine)' : 'var(--bubble-other)', borderColor: 'var(--nav-border)' }}
+                    style={{
+                      padding: msg.type === 'code' ? '0' : '12px 14px',
+                      overflow: 'hidden',
+                      maxWidth: '100%',
+                      backgroundColor: isMine ? 'var(--bubble-mine)' : 'var(--bubble-other)',
+                      borderColor: 'var(--nav-border)',
+                      wordBreak: 'break-word',
+                      overflowWrap: 'break-word',
+                    }}
                   >
                     {msg.type === 'code' ? (
-                      <CodeBlock code={msg.text} language={msg.language} onCopy={() => toast.success('COPIED')} />
+                      <div style={{ overflow: 'auto', maxWidth: '100%' }}>
+                        <CodeBlock code={msg.text} language={msg.language} onCopy={() => toast.success('COPIED')} />
+                      </div>
                     ) : (
                       <p
                         className={`msg-text text-on-surface ${msg.senderName.startsWith('Anonymous') && !isMine ? 'italic' : ''}`}
@@ -424,22 +555,51 @@ const ChatRoom = () => {
           </div>
 
           {/* ===== INPUT BAR ===== */}
-          <form onSubmit={sendMessage} className="shrink-0" style={{ borderTop: '3px solid var(--nav-border)', padding: '16px', backgroundColor: 'var(--card-bg)' }}>
-            <div className="flex flex-col" style={{ gap: '8px' }}>
+          <form
+            onSubmit={sendMessage}
+            className="shrink-0"
+            style={{ borderTop: '3px solid var(--nav-border)', padding: '10px 12px', backgroundColor: 'var(--card-bg)' }}
+            id="chat-input-bar"
+          >
+            <style>{`
+              @media (min-width: 768px) { #chat-input-bar { padding: 16px !important; } }
+            `}</style>
+            <div className="flex flex-col" style={{ gap: '6px' }}>
               {/* Text/Code toggle + icons */}
-              <div className="flex justify-between items-center" style={{ padding: '0 4px' }}>
+              <div className="flex justify-between items-center" style={{ padding: '0 2px' }}>
                 <div className="flex border-2" style={{ borderColor: 'var(--nav-border)' }}>
-                  <button type="button" onClick={() => setIsCodeMode(false)} className={`label-caps cursor-pointer ${!isCodeMode ? 'bg-zinc-900 text-white' : 'hover:bg-zinc-100'}`} style={{ padding: '4px 16px' }}>Text</button>
-                  <button type="button" onClick={() => setIsCodeMode(true)} className={`label-caps cursor-pointer ${isCodeMode ? 'bg-zinc-900 text-white' : 'hover:bg-zinc-100'}`} style={{ padding: '4px 16px', borderLeft: '2px solid #18181b' }}>Code</button>
+                  <button
+                    type="button" onClick={() => setIsCodeMode(false)}
+                    className="label-caps cursor-pointer"
+                    style={{
+                      padding: '4px 12px',
+                      backgroundColor: !isCodeMode ? 'var(--nav-text)' : 'transparent',
+                      color: !isCodeMode ? 'var(--nav-bg)' : 'var(--page-text)',
+                    }}
+                  >
+                    Text
+                  </button>
+                  <button
+                    type="button" onClick={() => setIsCodeMode(true)}
+                    className="label-caps cursor-pointer"
+                    style={{
+                      padding: '4px 12px',
+                      borderLeft: '2px solid var(--nav-border)',
+                      backgroundColor: isCodeMode ? 'var(--nav-text)' : 'transparent',
+                      color: isCodeMode ? 'var(--nav-bg)' : 'var(--page-text)',
+                    }}
+                  >
+                    Code
+                  </button>
                 </div>
-                <div className="flex text-zinc-400" style={{ gap: '16px' }}>
-                  <span className="material-symbols-outlined cursor-pointer hover:text-zinc-900" style={{ fontSize: '24px' }}>attach_file</span>
-                  <span className="material-symbols-outlined cursor-pointer hover:text-zinc-900" style={{ fontSize: '24px' }}>mood</span>
+                <div className="flex" style={{ gap: '12px', opacity: 0.4 }}>
+                  <span className="material-symbols-outlined cursor-pointer" style={{ fontSize: '22px', color: 'var(--page-text)' }}>attach_file</span>
+                  <span className="material-symbols-outlined cursor-pointer" style={{ fontSize: '22px', color: 'var(--page-text)' }}>mood</span>
                 </div>
               </div>
 
               {/* Textarea + Send */}
-              <div className="flex bg-zinc-900 border-2 border-zinc-900" style={{ gap: '2px', alignItems: 'stretch' }}>
+              <div className="flex" style={{ gap: '2px', alignItems: 'stretch', border: '2px solid var(--nav-border)', backgroundColor: 'var(--nav-text)' }}>
                 <textarea
                   ref={textareaRef}
                   value={inputText}
@@ -447,23 +607,28 @@ const ChatRoom = () => {
                   onPaste={handlePaste}
                   onKeyDown={handleKeyDown}
                   className={`chat-textarea flex-1 ${isCodeMode ? 'code-mode' : ''}`}
-                  placeholder={isCodeMode ? 'Paste or type code here...' : 'Type system command or message...'}
+                  placeholder={isCodeMode ? 'Paste or type code here...' : 'Type message...'}
                   maxLength={10000}
                   autoFocus
                   rows={1}
+                  style={{ minWidth: 0 }}
                 />
                 <button
                   type="submit"
                   disabled={!inputText.trim()}
-                  className="bg-zinc-900 text-white font-black uppercase hover:invert active:translate-x-[1px] active:translate-y-[1px] cursor-pointer disabled:opacity-30"
-                  style={{ padding: '0 32px', fontSize: '14px', letterSpacing: '0.02em', border: 'none', minHeight: '52px' }}
+                  className="font-black uppercase cursor-pointer disabled:opacity-30"
+                  style={{
+                    padding: '0 20px', fontSize: '13px', letterSpacing: '0.02em',
+                    border: 'none', minHeight: '48px',
+                    backgroundColor: 'var(--nav-text)', color: 'var(--nav-bg)',
+                  }}
                 >
                   SEND
                 </button>
               </div>
 
-              {/* Hint */}
-              <p style={{ fontSize: '10px', opacity: 0.35, fontFamily: 'monospace', paddingLeft: '4px' }}>
+              {/* Hint — hide on small screens */}
+              <p className="hidden sm:block" style={{ fontSize: '10px', opacity: 0.35, fontFamily: 'monospace', paddingLeft: '4px' }}>
                 ENTER to send · SHIFT+ENTER for new line · Code auto-detected on paste
               </p>
             </div>
