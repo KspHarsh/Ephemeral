@@ -1,0 +1,426 @@
+@import "tailwindcss";
+
+/* ======================================================
+   EPHEMERAL — Raw Protocol Design System
+   Based on Stitch DESIGN.md (Neo-Brutalism)
+   Spacing unit: 4px | Scale: 4, 8, 16, 24, 32, 48
+   Typography: Space Grotesk
+   Shapes: 0px border-radius everywhere
+   ====================================================== */
+
+@theme {
+  /* ---- Surface Colors ---- */
+  --color-surface: #fdf8f8;
+  --color-surface-bright: #fdf8f8;
+  --color-surface-dim: #ddd9d8;
+  --color-surface-variant: #e5e2e1;
+  --color-surface-container: #f1edec;
+  --color-surface-container-low: #f7f3f2;
+  --color-surface-container-high: #ebe7e6;
+  --color-surface-container-highest: #e5e2e1;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-tint: #5f5e5e;
+
+  /* ---- On Surface ---- */
+  --color-on-surface: #1c1b1b;
+  --color-on-surface-variant: #444748;
+  --color-on-background: #1c1b1b;
+
+  /* ---- Inverse ---- */
+  --color-inverse-surface: #313030;
+  --color-inverse-on-surface: #f4f0ef;
+  --color-inverse-primary: #c8c6c5;
+
+  /* ---- Primary ---- */
+  --color-primary: #000000;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #1c1b1b;
+  --color-on-primary-container: #858383;
+  --color-primary-fixed: #e5e2e1;
+  --color-primary-fixed-dim: #c8c6c5;
+  --color-on-primary-fixed: #1c1b1b;
+  --color-on-primary-fixed-variant: #474746;
+
+  /* ---- Secondary (Muted Blue) ---- */
+  --color-secondary: #356380;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #afddfe;
+  --color-on-secondary-container: #34627e;
+  --color-secondary-fixed: #c7e7ff;
+  --color-secondary-fixed-dim: #9fcced;
+  --color-on-secondary-fixed: #001e2e;
+  --color-on-secondary-fixed-variant: #194b67;
+
+  /* ---- Tertiary (Sage Green) ---- */
+  --color-tertiary: #000000;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #0b1f18;
+  --color-on-tertiary-container: #73897f;
+  --color-tertiary-fixed: #d1e8dd;
+  --color-tertiary-fixed-dim: #b5ccc1;
+  --color-on-tertiary-fixed: #0b1f18;
+  --color-on-tertiary-fixed-variant: #374b43;
+
+  /* ---- Outline ---- */
+  --color-outline: #747878;
+  --color-outline-variant: #c4c7c7;
+
+  /* ---- Error ---- */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* ---- Background ---- */
+  --color-background: #fdf8f8;
+}
+
+/* ====== DARK MODE — Override ALL theme tokens ====== */
+html.dark {
+  /* Surface */
+  --color-surface: #0a0a0a;
+  --color-surface-bright: #0a0a0a;
+  --color-surface-dim: #1a1a1a;
+  --color-surface-variant: #27272a;
+  --color-surface-container: #18181b;
+  --color-surface-container-low: #141414;
+  --color-surface-container-high: #1c1c1e;
+  --color-surface-container-highest: #27272a;
+  --color-surface-container-lowest: #09090b;
+  --color-surface-tint: #a1a1a1;
+
+  /* On Surface */
+  --color-on-surface: #f4f4f5;
+  --color-on-surface-variant: #a1a1aa;
+  --color-on-background: #f4f4f5;
+
+  /* Inverse */
+  --color-inverse-surface: #f4f4f5;
+  --color-inverse-on-surface: #18181b;
+  --color-inverse-primary: #3f3f46;
+
+  /* Primary */
+  --color-primary: #f4f4f5;
+  --color-on-primary: #09090b;
+  --color-primary-container: #27272a;
+  --color-on-primary-container: #a1a1aa;
+  --color-primary-fixed: #27272a;
+  --color-primary-fixed-dim: #3f3f46;
+  --color-on-primary-fixed: #f4f4f5;
+  --color-on-primary-fixed-variant: #a1a1aa;
+
+  /* Secondary */
+  --color-secondary: #5b9cbd;
+  --color-on-secondary: #0a0a0a;
+  --color-secondary-container: #1a3348;
+  --color-on-secondary-container: #7db8d8;
+  --color-secondary-fixed: #1a3348;
+  --color-secondary-fixed-dim: #234560;
+  --color-on-secondary-fixed: #c7e7ff;
+  --color-on-secondary-fixed-variant: #5b9cbd;
+
+  /* Tertiary */
+  --color-tertiary: #f4f4f5;
+  --color-on-tertiary: #09090b;
+  --color-tertiary-container: #1a2e26;
+  --color-on-tertiary-container: #8fb3a5;
+  --color-tertiary-fixed: #1a2e26;
+  --color-tertiary-fixed-dim: #234035;
+  --color-on-tertiary-fixed: #d1e8dd;
+  --color-on-tertiary-fixed-variant: #6d9a8b;
+
+  /* Outline */
+  --color-outline: #52525b;
+  --color-outline-variant: #3f3f46;
+
+  /* Error */
+  --color-error: #f87171;
+  --color-on-error: #0a0a0a;
+  --color-error-container: #450a0a;
+  --color-on-error-container: #fca5a5;
+
+  /* Background */
+  --color-background: #0a0a0a;
+}
+/* ====== BASE RESET ====== */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ====== LIGHT/DARK THEME VARIABLES ====== */
+:root {
+  --nav-bg: #ffffff;
+  --nav-text: #18181b;
+  --nav-border: #18181b;
+  --page-bg: #fdf8f8;
+  --page-text: #1c1b1b;
+  --card-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --input-bg: #ffffff;
+  --bubble-mine: #ffffff;
+  --bubble-other: #f7f3f2;
+  --surface-dim: #e5e2e1;
+}
+
+html.dark {
+  --nav-bg: #18181b;
+  --nav-text: #f4f4f5;
+  --nav-border: #3f3f46;
+  --page-bg: #09090b;
+  --page-text: #f4f4f5;
+  --card-bg: #18181b;
+  --sidebar-bg: #18181b;
+  --input-bg: #27272a;
+  --bubble-mine: #27272a;
+  --bubble-other: #1c1c1e;
+  --surface-dim: #27272a;
+}
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background-color: var(--page-bg);
+  color: var(--page-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Smooth transitions for theme changes on key elements */
+header, aside, main, footer, nav,
+input, textarea, button, div {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* ====== TYPOGRAPHY SCALE ====== */
+.typo-h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.typo-h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.typo-body-lg {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.typo-body-md {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.typo-mono {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+/* Label-caps: used for metadata, timestamps, channel names */
+.label-caps {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ====== MATERIAL ICONS ====== */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ====== SCROLLBAR (brutalist) ====== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 2px solid #000;
+}
+::-webkit-scrollbar-thumb {
+  background: #000;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #000 transparent;
+}
+
+/* ====== SELECTION ====== */
+::selection {
+  background: #afddfe;
+  color: #1c1b1b;
+}
+
+/* ====== UTILITY: neo-shadow ====== */
+.neo-shadow {
+  box-shadow: 4px 4px 0px 0px #000;
+}
+
+/* ====== ANIMATIONS (smooth but minimal) ====== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.25s ease-out forwards;
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+/* ====== LAYOUT CONSTANTS ====== */
+/* Sidebar fixed at 280px on desktop, full viewport on collapse */
+/* Max container: 1200px centered */
+/* Spacing: 8px system → 8, 16, 24, 32, 48 */
+
+/* ====== RESPONSIVE: Mobile menu overlay ====== */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sidebar-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ====== FOCUS STYLES (brutalist) ====== */
+input:focus,
+textarea:focus {
+  outline: none;
+}
+
+/* ====== CODE BLOCK (Syntax Highlighted) ====== */
+.code-block-wrapper {
+  position: relative;
+  border: 2px solid #1c1b1b;
+  overflow: visible;
+  max-width: 100%;
+}
+.code-block-wrapper pre {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.code-block-wrapper code {
+  white-space: pre !important;
+  word-break: normal !important;
+  display: inline-block;
+  min-width: 100%;
+}
+.code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1c1b1b;
+  padding: 6px 12px;
+  border-bottom: 2px solid #333;
+}
+.code-block-lang {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #9ca3af;
+}
+.code-block-copy-btn {
+  background: transparent;
+  color: #9ca3af;
+  border: 1px solid #555;
+  padding: 2px 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.code-block-copy-btn:hover {
+  color: #fff;
+  border-color: #fff;
+}
+
+/* ====== CHAT TEXTAREA ====== */
+.chat-textarea {
+  resize: none;
+  overflow-y: auto;
+  max-height: 160px;
+  min-height: 52px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 14px 16px;
+  border: none;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--page-text);
+  width: 100%;
+  border-radius: 0;
+}
+.chat-textarea.code-mode {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ====== MESSAGE TEXT (preserve line breaks) ====== */
+.msg-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 1.5;
+}

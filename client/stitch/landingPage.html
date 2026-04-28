@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RAW PROTOCOL | Chat Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-bright": "#fdf8f8",
+                    "secondary-container": "#afddfe",
+                    "inverse-surface": "#313030",
+                    "tertiary-fixed": "#d1e8dd",
+                    "tertiary-container": "#0b1f18",
+                    "surface-variant": "#e5e2e1",
+                    "on-error": "#ffffff",
+                    "on-secondary-container": "#34627e",
+                    "on-surface-variant": "#444748",
+                    "error": "#ba1a1a",
+                    "surface-dim": "#ddd9d8",
+                    "primary": "#000000",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#1c1b1b",
+                    "surface-container-high": "#ebe7e6",
+                    "on-primary": "#ffffff",
+                    "surface-tint": "#5f5e5e",
+                    "surface-container-low": "#f7f3f2",
+                    "outline-variant": "#c4c7c7",
+                    "primary-container": "#1c1b1b",
+                    "on-background": "#1c1b1b",
+                    "tertiary-fixed-dim": "#b5ccc1",
+                    "on-secondary-fixed": "#001e2e",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#c8c6c5",
+                    "on-secondary-fixed-variant": "#194b67",
+                    "outline": "#747878",
+                    "on-primary-container": "#858383",
+                    "on-tertiary-fixed-variant": "#374b43",
+                    "tertiary": "#000000",
+                    "primary-fixed-dim": "#c8c6c5",
+                    "surface": "#fdf8f8",
+                    "on-tertiary-fixed": "#0b1f18",
+                    "on-primary-fixed-variant": "#474746",
+                    "primary-fixed": "#e5e2e1",
+                    "on-tertiary-container": "#73897f",
+                    "secondary-fixed": "#c7e7ff",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed-dim": "#9fcced",
+                    "secondary": "#356380",
+                    "inverse-on-surface": "#f4f0ef",
+                    "background": "#fdf8f8",
+                    "on-primary-fixed": "#1c1b1b",
+                    "surface-container-highest": "#e5e2e1",
+                    "on-tertiary": "#ffffff",
+                    "surface-container": "#f1edec",
+                    "surface-container-lowest": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "gutter": "2px",
+                    "xl": "32px",
+                    "md": "16px",
+                    "xs": "4px",
+                    "unit": "4px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "body-md": ["Space Grotesk"],
+                    "h1": ["Space Grotesk"],
+                    "mono-code": ["monospace"],
+                    "h2": ["Space Grotesk"],
+                    "label-caps": ["Space Grotesk"],
+                    "body-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.5", "letterSpacing": "0", "fontWeight": "400"}],
+                    "h1": ["32px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "mono-code": ["14px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                    "h2": ["24px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.5", "letterSpacing": "0", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .neo-shadow:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 4px 4px 0px 0px #000;
+        }
+        .active-nav-item {
+            transform: translate(2px, 2px);
+        }
+    </style>
+</head>
+<body class="bg-surface-bright text-on-surface font-body-md min-h-screen flex flex-col">
+<!-- TopAppBar Component (from JSON) -->
+<header class="bg-white dark:bg-zinc-900 flex justify-between items-center w-full px-6 h-16 docked full-width top-0 border-b-4 border-zinc-900 dark:border-zinc-50 flat no shadows z-50">
+<div class="flex items-center gap-xl">
+<span class="text-2xl font-black text-zinc-900 dark:text-zinc-50 style_brand_logo">CHAT_CONSOLE</span>
+<nav class="hidden md:flex items-center gap-xs">
+<a class="font-['Space_Grotesk'] font-bold uppercase tracking-tighter bg-zinc-900 text-zinc-50 dark:bg-zinc-50 dark:text-zinc-900 px-3 py-1 active-nav-item" href="#">Home</a>
+<a class="font-['Space_Grotesk'] font-bold uppercase tracking-tighter text-zinc-900 dark:text-zinc-50 hover:bg-zinc-200 dark:hover:bg-zinc-800 px-3 py-1 transition-none" href="#">About</a>
+<a class="font-['Space_Grotesk'] font-bold uppercase tracking-tighter text-zinc-900 dark:text-zinc-50 hover:bg-zinc-200 dark:hover:bg-zinc-800 px-3 py-1 transition-none" href="#">GitHub</a>
+</nav>
+</div>
+<div class="flex items-center gap-sm">
+<button class="material-symbols-outlined text-zinc-900 dark:text-zinc-50 hover:invert p-2">settings</button>
+<button class="material-symbols-outlined text-zinc-900 dark:text-zinc-50 hover:invert p-2">account_circle</button>
+</div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center p-md lg:p-xl">
+<div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-0 border-4 border-primary bg-white">
+<!-- Hero Title Section -->
+<section class="lg:col-span-12 border-b-4 border-primary p-xl md:p-32 flex flex-col items-center text-center bg-surface-container-low">
+<h1 class="font-h1 text-[64px] md:text-[120px] font-black leading-none uppercase tracking-tighter mb-md text-primary">
+                    RAW PROTOCOL
+                </h1>
+<p class="font-body-lg text-primary uppercase tracking-[0.2em] font-bold">
+                    Ephemeral, focused communication
+                </p>
+<div class="mt-xl flex flex-wrap justify-center gap-sm">
+<div class="border-2 border-primary px-4 py-1 font-label-caps bg-secondary-container">V.4.2.0-STABLE</div>
+<div class="border-2 border-primary px-4 py-1 font-label-caps bg-tertiary-fixed">LATENCY: 12MS</div>
+<div class="border-2 border-primary px-4 py-1 font-label-caps bg-surface-variant">SECURE: P2P</div>
+</div>
+</section>
+<!-- CTA Grid: Create Room -->
+<div class="lg:col-span-6 border-b-4 lg:border-b-0 lg:border-r-4 border-primary p-xl group hover:bg-primary transition-colors cursor-pointer">
+<div class="flex flex-col h-full">
+<div class="flex justify-between items-start mb-xl">
+<span class="font-label-caps border-2 border-primary px-3 py-1 group-hover:bg-white group-hover:text-primary">001</span>
+<span class="material-symbols-outlined text-4xl group-hover:text-white" data-icon="add_box">add_box</span>
+</div>
+<h2 class="font-h2 text-4xl mb-md group-hover:text-white uppercase">CREATE ROOM</h2>
+<p class="font-body-md mb-xl group-hover:text-white opacity-80 max-w-sm">
+                        Instantiate a private, encrypted environment. No persistent logs, no tracking, just raw data exchange.
+                    </p>
+<div class="mt-auto">
+<button class="bg-primary text-white font-bold px-8 py-4 border-2 border-primary hover:bg-white hover:text-primary uppercase flex items-center gap-sm group-hover:bg-white group-hover:text-primary">
+                            EXECUTE INITIALIZATION <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CTA Grid: Join Room -->
+<div class="lg:col-span-6 p-xl group hover:bg-tertiary transition-colors cursor-pointer">
+<div class="flex flex-col h-full">
+<div class="flex justify-between items-start mb-xl">
+<span class="font-label-caps border-2 border-primary px-3 py-1 group-hover:bg-white group-hover:text-primary">002</span>
+<span class="material-symbols-outlined text-4xl group-hover:text-white" data-icon="login">login</span>
+</div>
+<h2 class="font-h2 text-4xl mb-md group-hover:text-white uppercase">JOIN ROOM</h2>
+<p class="font-body-md mb-xl group-hover:text-white opacity-80 max-w-sm">
+                        Enter an existing protocol stream via room ID. Requires authorization token for synchronization.
+                    </p>
+<div class="mt-auto">
+<button class="border-4 border-primary text-primary font-bold px-8 py-4 hover:bg-primary hover:text-white uppercase flex items-center gap-sm group-hover:bg-white group-hover:text-primary">
+                            ESTABLISH CONNECTION <span class="material-symbols-outlined">key</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Visual Asset Section -->
+<div class="lg:col-span-12 border-t-4 border-primary bg-zinc-900 overflow-hidden relative h-[400px]">
+<img class="w-full h-full object-cover grayscale opacity-50" data-alt="Macro close-up of complex server circuitry with neon green led lights and high tech metallic components in a dark data center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMg4hViRG9xa5QamDJPetihDFW3tNtyT9pQd_tgP40DXWIyLA0Q4-17CZpqPQbyQEVSg1l59wekSyDvdNpX7V1Ww0is6-QYmyXoZuTn-2MutF3qq5wf7sU91NtHp0R3lCd4riEVGatekqDYjVJkH2JxJRJaKdTyOJ1ivKMhr6RJkAfXAKaSk-9QJVs-MIC49wRyQzK9_JEk4HThy5z0aCFgz-wJKLRQ9cUGoPK7zfGzZ0GBHV517XghT4c9upWgUf2ACuOsOhcAgAw"/>
+<div class="absolute inset-0 flex flex-col items-start justify-end p-xl bg-gradient-to-t from-zinc-900 to-transparent">
+<div class="bg-white p-md border-4 border-primary max-w-md">
+<div class="font-mono-code text-xs mb-sm text-outline uppercase tracking-widest">System Architecture</div>
+<p class="font-body-md font-bold text-primary">
+                            "The interface is the machine. We strip away the facade to reveal the function."
+                        </p>
+</div>
+</div>
+</div>
+<!-- Feature Row -->
+<div class="lg:col-span-4 border-t-4 lg:border-r-4 border-primary p-lg">
+<div class="font-label-caps mb-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">terminal</span>
+                    ARCHITECTURE
+                </div>
+<h3 class="font-h2 text-xl mb-xs">PEER-TO-PEER</h3>
+<p class="font-body-md text-sm">Direct connections. No central servers storing your sensitive conversation metadata.</p>
+</div>
+<div class="lg:col-span-4 border-t-4 lg:border-r-4 border-primary p-lg">
+<div class="font-label-caps mb-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">timer_off</span>
+                    LIFESPAN
+                </div>
+<h3 class="font-h2 text-xl mb-xs">VOLATILE DATA</h3>
+<p class="font-body-md text-sm">Messages exist only in active RAM. Once the session terminates, the data vanishes.</p>
+</div>
+<div class="lg:col-span-4 border-t-4 border-primary p-lg">
+<div class="font-label-caps mb-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">encrypted</span>
+                    ENCRYPTION
+                </div>
+<h3 class="font-h2 text-xl mb-xs">RAW BINARY</h3>
+<p class="font-body-md text-sm">End-to-end encryption using modern cryptographic primitives for maximum security.</p>
+</div>
+</div>
+</main>
+<!-- Simple Brutalist Footer -->
+<footer class="border-t-4 border-primary bg-white p-md mt-xl">
+<div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-md">
+<div class="font-label-caps">© 2024 RAW_PROTOCOL_LABS / UNRESTRICTED_ACCESS</div>
+<div class="flex gap-md">
+<a class="font-label-caps hover:underline" href="#">STATUS: OK</a>
+<a class="font-label-caps hover:underline" href="#">DOCS</a>
+<a class="font-label-caps hover:underline" href="#">LEGAL</a>
+</div>
+</div>
+</footer>
+</body></html>
